@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayMock API — Developer Docs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #111113;
+      --surface2: #1a1a1d;
+      --border: #27272a;
+      --accent: #00c896;
+      --accent-dim: #002b1f;
+      --green: #22c55e;
+      --green-dim: #0d2818;
+      --red: #f87171;
+      --red-dim: #2a0d0d;
+      --yellow: #fbbf24;
+      --yellow-dim: #2a1a00;
+      --blue: #67e8f9;
+      --blue-dim: #062630;
+      --text: #f4f4f5;
+      --text-muted: #71717a;
+      --code-bg: #070708;
+      --radius: 8px;
+      --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    aside {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    .sidebar-logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      font-family: var(--font-mono);
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px 20px 6px;
+    }
+
+    aside nav a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 20px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      border-left: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    aside nav a:hover {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    aside nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    aside nav a .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-post { background: #1e3a2b; color: #4ade80; }
+    .badge-get  { background: #0c2d4a; color: #60c8f5; }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      max-width: 860px;
+      padding: 48px 56px;
+      overflow-y: auto;
+    }
+
+    section {
+      margin-bottom: 64px;
+      scroll-margin-top: 32px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    h1 .version-badge {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 20px;
+      vertical-align: middle;
+      margin-left: 10px;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 12px;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    p strong, li strong {
+      color: var(--text);
+    }
+
+    /* ── Callouts ── */
+    .callout {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      border-left: 3px solid;
+      display: flex;
+      gap: 10px;
+    }
+
+    .callout-icon { flex-shrink: 0; font-size: 15px; }
+
+    .callout.warn  { background: #1c1500; border-color: var(--yellow); color: #fde68a; }
+    .callout.info  { background: #091520; border-color: var(--blue);   color: #bae6fd; }
+    .callout.tip   { background: #0a1f12; border-color: var(--green);  color: #bbf7d0; }
+
+    /* ── Endpoint card ── */
+    .endpoint {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .method {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 5px;
+      letter-spacing: 0.05em;
+    }
+
+    .method.post { background: #1e3a2b; color: #4ade80; }
+    .method.get  { background: #0c2d4a; color: #60c8f5; }
+
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .endpoint-desc {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .endpoint-body {
+      padding: 18px;
+    }
+
+    /* ── Params table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    td code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--blue);
+    }
+
+    td .type {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    td .req {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    td.desc { color: var(--text-muted); font-size: 13px; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #0a0c14;
+    }
+
+    .code-lang {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .copy-btn:hover { color: var(--text); border-color: var(--text-muted); }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    /* Syntax highlight classes */
+    .kw  { color: #c792ea; }
+    .str { color: #c3e88d; }
+    .num { color: #f78c6c; }
+    .fn  { color: #82aaff; }
+    .cm  { color: #546e7a; font-style: italic; }
+    .key { color: #89ddff; }
+    .var { color: var(--text); }
+    .op  { color: #89ddff; }
+
+    /* ── Response badges ── */
+    .response-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+    .response-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .response-item-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-green  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot-red    { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+    .dot-yellow { background: var(--yellow);box-shadow: 0 0 6px var(--yellow); }
+
+    .http-code {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ── Status badges ── */
+    .status-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-success { background: var(--green-dim); color: var(--green); }
+    .badge-failed  { background: var(--red-dim);   color: var(--red); }
+    .badge-pending { background: var(--yellow-dim); color: var(--yellow); }
+    .badge-notfound { background: var(--surface2); color: var(--text-muted); }
+
+    /* ── Status table ── */
+    .status-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .status-table th {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); padding: 8px 12px; border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .status-table td {
+      padding: 12px 12px; border-bottom: 1px solid var(--border);
+      font-size: 14px; vertical-align: top;
+    }
+    .status-table tr:last-child td { border-bottom: none; }
+    .status-table td:last-child { color: var(--text-muted); }
+
+    /* ── Tabs ── */
+    .tabs { margin-bottom: 0; }
+    .tab-buttons {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Base URL banner ── */
+    .base-url-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+
+    .base-url-label {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .base-url-value {
+      font-family: var(--font-mono);
+      color: var(--blue);
+    }
+
+    /* ── List ── */
+    ul, ol {
+      padding-left: 20px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    li { margin-bottom: 6px; font-size: 14px; }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* ── Scroll behavior ── */
+    html { scroll-behavior: smooth; }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      aside { display: none; }
+      main  { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside>
+  <div class="sidebar-logo">
+    <a class="logo-mark" href="#overview">
+      <div class="logo-icon">PM</div>
+      <div class="logo-text">Pay<span>Mock</span></div>
+    </a>
+  </div>
+
+  <div class="sidebar-label">Getting Started</div>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#base-url">Base URL</a>
+    <a href="#request-format">Request Format</a>
+  </nav>
+
+  <div class="sidebar-label">Endpoints</div>
+  <nav>
+    <a href="#post-pay">
+      POST /pay
+      <span class="nav-badge badge-post">POST</span>
+    </a>
+    <a href="#get-status">
+      GET /status
+      <span class="nav-badge badge-get">GET</span>
+    </a>
+    <a href="#get-health">
+      GET /health
+      <span class="nav-badge badge-get">GET</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-label">Reference</div>
+  <nav>
+    <a href="#response-statuses">Response Statuses</a>
+    <a href="#error-codes">Error Codes</a>
+    <a href="#examples">Code Examples</a>
+  </nav>
+</aside>
+
+<!-- Main Content -->
+<main>
+
+  <!-- Overview -->
+  <section id="overview">
+    <h1>PayMock API <span class="version-badge">v1.0</span></h1>
+    <p>
+      PayMock is a third-party payment processing API. Use it to initiate payments and
+      check their status. Like any real payment provider, the API is <strong>not guaranteed to be
+      reliable</strong> — requests may fail, respond slowly, or not respond at all.
+    </p>
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <span>
+        This API does <strong>not guarantee synchronous correctness</strong>. A request that appears
+        to fail or time out may still result in a payment being processed. Always verify payment
+        state via the <code>/status</code> endpoint before taking action.
+      </span>
+    </div>
+  </section>
+
+  <!-- Base URL -->
+  <section id="base-url">
+    <h2>Base URL</h2>
+    <div class="base-url-box">
+      <span class="base-url-label">Base URL</span>
+      <span class="base-url-value" id="base-url-display">https://your-deployment.up.railway.app</span>
+    </div>
+    <p>All endpoints are relative to this base URL. HTTPS only in production.</p>
+  </section>
+
+  <!-- Request Format -->
+  <section id="request-format">
+    <h2>Request Format</h2>
+    <p>
+      All request bodies must be JSON. Set the <code>Content-Type: application/json</code> header
+      on every <code>POST</code> request.
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">HTTP</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>Content-Type: application/json
+Accept: application/json</pre>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- POST /pay -->
+  <section id="post-pay">
+    <h2>Initiate Payment</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method post">POST</span>
+        <span class="endpoint-path">/pay</span>
+        <span class="endpoint-desc">Submit a payment request</span>
+      </div>
+      <div class="endpoint-body">
+        <h3>Request Body</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Required</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>requestId</code></td>
+              <td><span class="type">string</span></td>
+              <td><span class="req">Yes</span></td>
+              <td class="desc">A unique identifier for this payment request. Used to track and look up the payment.</td>
+            </tr>
+            <tr>
+              <td><code>userId</code></td>
+              <td><span class="type">string</span></td>
+              <td><span class="req">Yes</span></td>
+              <td class="desc">The ID of the user initiating the payment.</td>
+            </tr>
+            <tr>
+              <td><code>amount</code></td>
+              <td><span class="type">number</span></td>
+              <td><span class="req">Yes</span></td>
+              <td class="desc">The payment amount. Must be a positive number.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Example Request</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JSON</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre>{
+  <span class="key">"requestId"</span>: <span class="str">"order_7f3a2c"</span>,
+  <span class="key">"userId"</span>:    <span class="str">"user_abc123"</span>,
+  <span class="key">"amount"</span>:    <span class="num">99.99</span>
+}</pre>
+        </div>
+
+        <h3>Possible Responses</h3>
+        <div class="response-list">
+
+          <!-- Success -->
+          <div class="response-item">
+            <div class="response-item-header">
+              <span class="status-dot dot-green"></span>
+              Payment Successful
+              <span class="http-code">HTTP 200</span>
+            </div>
+            <div class="code-block" style="margin:0;border:none;border-radius:0;">
+              <pre>{
+  <span class="key">"status"</span>:        <span class="str">"SUCCESS"</span>,
+  <span class="key">"transactionId"</span>: <span class="str">"b4f1e2a3-9c8d-..."</span>
+}</pre>
+            </div>
+          </div>
+
+          <!-- Failed -->
+          <div class="response-item">
+            <div class="response-item-header">
+              <span class="status-dot dot-red"></span>
+              Payment Failed
+              <span class="http-code">HTTP 200</span>
+            </div>
+            <div class="code-block" style="margin:0;border:none;border-radius:0;">
+              <pre>{
+  <span class="key">"status"</span>: <span class="str">"FAILED"</span>,
+  <span class="key">"error"</span>:  <span class="str">"Insufficient funds"</span>
+}</pre>
+            </div>
+          </div>
+
+          <!-- Timeout -->
+          <div class="response-item">
+            <div class="response-item-header">
+              <span class="status-dot dot-yellow"></span>
+              Gateway Timeout
+              <span class="http-code">HTTP 504</span>
+            </div>
+            <div class="code-block" style="margin:0;border:none;border-radius:0;">
+              <pre>{
+  <span class="key">"error"</span>: <span class="str">"Gateway Timeout"</span>
+}</pre>
+            </div>
+          </div>
+
+        </div><!-- /response-list -->
+
+        <div class="callout warn">
+          <span class="callout-icon">⚠️</span>
+          <span>
+            A <strong>504 Gateway Timeout</strong> does <em>not</em> mean the payment was rejected.
+            The outcome is unknown. Use <code>GET /status/:requestId</code> to determine the
+            actual state.
+          </span>
+        </div>
+
+        <!-- Validation errors -->
+        <h3>Validation Errors</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">HTTP 400 — Bad Request</span>
+          </div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"requestId is required and must be a non-empty string."</span>
+}</pre>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- GET /status -->
+  <section id="get-status">
+    <h2>Check Payment Status</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method get">GET</span>
+        <span class="endpoint-path">/status/:requestId</span>
+        <span class="endpoint-desc">Retrieve current payment state</span>
+      </div>
+      <div class="endpoint-body">
+
+        <h3>Path Parameter</h3>
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>requestId</code></td>
+              <td><span class="type">string</span></td>
+              <td class="desc">The same <code>requestId</code> used in <code>POST /pay</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Response Statuses</h3>
+        <table class="status-table">
+          <thead>
+            <tr><th>Status</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="status-badge badge-success">SUCCESS</span></td>
+              <td>Payment was processed successfully. <code>transactionId</code> is included.</td>
+            </tr>
+            <tr>
+              <td><span class="status-badge badge-failed">FAILED</span></td>
+              <td>Payment was definitively rejected. <code>error</code> field describes the reason.</td>
+            </tr>
+            <tr>
+              <td><span class="status-badge badge-pending">PENDING</span></td>
+              <td>Payment is still being processed, or the outcome is not yet known. Poll again later.</td>
+            </tr>
+            <tr>
+              <td><span class="status-badge badge-notfound">NOT_FOUND</span></td>
+              <td>No record found for this <code>requestId</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <span>
+            All status responses return <strong>HTTP 200</strong>, including <code>NOT_FOUND</code>.
+            Check the <code>status</code> field in the response body, not the HTTP status code.
+          </span>
+        </div>
+
+        <h3>Example Responses</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">SUCCESS</span>
+          </div>
+          <pre>{ <span class="key">"status"</span>: <span class="str">"SUCCESS"</span>, <span class="key">"transactionId"</span>: <span class="str">"b4f1e2a3-9c8d-..."</span> }</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">FAILED</span>
+          </div>
+          <pre>{ <span class="key">"status"</span>: <span class="str">"FAILED"</span>, <span class="key">"error"</span>: <span class="str">"Card declined"</span> }</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">PENDING</span>
+          </div>
+          <pre>{ <span class="key">"status"</span>: <span class="str">"PENDING"</span> }</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">NOT_FOUND</span>
+          </div>
+          <pre>{ <span class="key">"status"</span>: <span class="str">"NOT_FOUND"</span> }</pre>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- GET /health -->
+  <section id="get-health">
+    <h2>Health Check</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method get">GET</span>
+        <span class="endpoint-path">/health</span>
+        <span class="endpoint-desc">Check server status</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">HTTP 200</span>
+          </div>
+          <pre>{
+  <span class="key">"status"</span>:       <span class="str">"ok"</span>,
+  <span class="key">"mode"</span>:         <span class="str">"B"</span>,
+  <span class="key">"transactions"</span>: <span class="num">42</span>,
+  <span class="key">"uptime"</span>:       <span class="num">3600</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- Response Statuses -->
+  <section id="response-statuses">
+    <h2>Response Statuses Reference</h2>
+    <table class="status-table">
+      <thead>
+        <tr><th>Status</th><th>Where</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="status-badge badge-success">SUCCESS</span></td>
+          <td><code>/pay</code>, <code>/status</code></td>
+          <td>Payment completed. A <code>transactionId</code> is returned.</td>
+        </tr>
+        <tr>
+          <td><span class="status-badge badge-failed">FAILED</span></td>
+          <td><code>/pay</code>, <code>/status</code></td>
+          <td>Payment was rejected. An <code>error</code> message is returned.</td>
+        </tr>
+        <tr>
+          <td><span class="status-badge badge-pending">PENDING</span></td>
+          <td><code>/status</code></td>
+          <td>Payment outcome is not yet known. Check again later.</td>
+        </tr>
+        <tr>
+          <td><span class="status-badge badge-notfound">NOT_FOUND</span></td>
+          <td><code>/status</code></td>
+          <td>No record of this <code>requestId</code> exists.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Error Codes -->
+  <section id="error-codes">
+    <h2>Error Codes</h2>
+    <table>
+      <thead>
+        <tr><th>HTTP Code</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>400</code></td>
+          <td class="desc">Bad Request — missing or invalid fields in the request body.</td>
+        </tr>
+        <tr>
+          <td><code>504</code></td>
+          <td class="desc">Gateway Timeout — the API did not respond in time. The payment state is unknown.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Code Examples -->
+  <section id="examples">
+    <h2>Code Examples</h2>
+    <p>Basic examples showing how to call <code>POST /pay</code> and check status.</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-js')">JavaScript</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-python')">Python</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-curl')">cURL</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-go')">Go</button>
+      </div>
+
+      <!-- JavaScript -->
+      <div id="tab-js" class="tab-panel active">
+        <div class="code-block" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none;">
+          <div class="code-header">
+            <span class="code-lang">JavaScript (fetch)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="kw">const</span> <span class="var">BASE_URL</span> <span class="op">=</span> <span class="str">'https://your-deployment.up.railway.app'</span>;
+
+<span class="kw">async function</span> <span class="fn">pay</span>(<span class="var">requestId</span>, <span class="var">userId</span>, <span class="var">amount</span>) {
+  <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`<span class="var">${BASE_URL}</span>/pay`</span>, {
+    method<span class="op">:</span>  <span class="str">'POST'</span>,
+    headers<span class="op">:</span> { <span class="str">'Content-Type'</span><span class="op">:</span> <span class="str">'application/json'</span> },
+    body<span class="op">:</span>    <span class="fn">JSON.stringify</span>({ requestId, userId, amount }),
+  });
+
+  <span class="kw">const</span> <span class="var">data</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>();
+  <span class="kw">return</span> <span class="var">data</span>;
+}
+
+<span class="kw">async function</span> <span class="fn">checkStatus</span>(<span class="var">requestId</span>) {
+  <span class="kw">const</span> <span class="var">res</span>  <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`<span class="var">${BASE_URL}</span>/status/<span class="var">${requestId}</span>`</span>);
+  <span class="kw">const</span> <span class="var">data</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>();
+  <span class="kw">return</span> <span class="var">data</span>;
+}
+
+<span class="cm">// Example usage</span>
+<span class="kw">const</span> <span class="var">result</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">pay</span>(<span class="str">'order_001'</span>, <span class="str">'user_42'</span>, <span class="num">49.99</span>);
+<span class="fn">console.log</span>(<span class="var">result</span>);
+<span class="cm">// { status: 'SUCCESS', transactionId: '...' }</span>
+<span class="cm">// { status: 'FAILED',  error: 'Card declined' }</span>
+<span class="cm">// { error: 'Gateway Timeout' }  ← check /status next</span></pre>
+        </div>
+      </div>
+
+      <!-- Python -->
+      <div id="tab-python" class="tab-panel">
+        <div class="code-block" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none;">
+          <div class="code-header">
+            <span class="code-lang">Python (requests)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="kw">import</span> <span class="var">requests</span>
+
+<span class="var">BASE_URL</span> <span class="op">=</span> <span class="str">"https://your-deployment.up.railway.app"</span>
+
+<span class="kw">def</span> <span class="fn">pay</span>(<span class="var">request_id</span>, <span class="var">user_id</span>, <span class="var">amount</span>):
+    <span class="var">resp</span> <span class="op">=</span> <span class="var">requests</span>.<span class="fn">post</span>(
+        <span class="str">f"<span class="var">{BASE_URL}</span>/pay"</span>,
+        <span class="var">json</span><span class="op">=</span>{
+            <span class="str">"requestId"</span>: <span class="var">request_id</span>,
+            <span class="str">"userId"</span>:    <span class="var">user_id</span>,
+            <span class="str">"amount"</span>:    <span class="var">amount</span>,
+        },
+        <span class="var">timeout</span><span class="op">=</span><span class="num">10</span>,  <span class="cm"># your own timeout</span>
+    )
+    <span class="kw">return</span> <span class="var">resp</span>.<span class="fn">json</span>()
+
+<span class="kw">def</span> <span class="fn">check_status</span>(<span class="var">request_id</span>):
+    <span class="var">resp</span> <span class="op">=</span> <span class="var">requests</span>.<span class="fn">get</span>(<span class="str">f"<span class="var">{BASE_URL}</span>/status/<span class="var">{request_id}</span>"</span>)
+    <span class="kw">return</span> <span class="var">resp</span>.<span class="fn">json</span>()
+
+<span class="cm"># Example usage</span>
+<span class="var">result</span> <span class="op">=</span> <span class="fn">pay</span>(<span class="str">"order_001"</span>, <span class="str">"user_42"</span>, <span class="num">49.99</span>)
+<span class="fn">print</span>(<span class="var">result</span>)
+<span class="cm"># {'status': 'SUCCESS', 'transactionId': '...'}
+# {'status': 'FAILED',  'error': 'Card declined'}</span></pre>
+        </div>
+      </div>
+
+      <!-- cURL -->
+      <div id="tab-curl" class="tab-panel">
+        <div class="code-block" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none;">
+          <div class="code-header">
+            <span class="code-lang">cURL</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="cm"># Initiate a payment</span>
+<span class="fn">curl</span> -X POST https://your-deployment.up.railway.app/pay \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"requestId":"order_001","userId":"user_42","amount":49.99}'</span>
+
+<span class="cm"># Check payment status</span>
+<span class="fn">curl</span> https://your-deployment.up.railway.app/status/order_001</pre>
+        </div>
+      </div>
+
+      <!-- Go -->
+      <div id="tab-go" class="tab-panel">
+        <div class="code-block" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none;">
+          <div class="code-header">
+            <span class="code-lang">Go</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="kw">package</span> <span class="var">main</span>
+
+<span class="kw">import</span> (
+  <span class="str">"bytes"</span>
+  <span class="str">"encoding/json"</span>
+  <span class="str">"fmt"</span>
+  <span class="str">"net/http"</span>
+  <span class="str">"time"</span>
+)
+
+<span class="kw">const</span> <span class="var">baseURL</span> <span class="op">=</span> <span class="str">"https://your-deployment.up.railway.app"</span>
+
+<span class="kw">type</span> <span class="var">PayRequest</span> <span class="kw">struct</span> {
+  RequestID <span class="kw">string</span>  <span class="str">`json:"requestId"`</span>
+  UserID    <span class="kw">string</span>  <span class="str">`json:"userId"`</span>
+  Amount    <span class="kw">float64</span> <span class="str">`json:"amount"`</span>
+}
+
+<span class="kw">func</span> <span class="fn">pay</span>(<span class="var">p</span> <span class="var">PayRequest</span>) (<span class="kw">map</span>[<span class="kw">string</span>]<span class="kw">interface</span>{}, <span class="kw">error</span>) {
+  <span class="var">body</span>, _ <span class="op">:=</span> <span class="var">json</span>.<span class="fn">Marshal</span>(<span class="var">p</span>)
+  <span class="var">client</span>  <span class="op">:=</span> <span class="op">&</span><span class="var">http</span>.<span class="var">Client</span>{Timeout: <span class="num">10</span> <span class="op">*</span> <span class="var">time</span>.<span class="var">Second</span>}
+  <span class="var">resp</span>, <span class="var">err</span> <span class="op">:=</span> <span class="var">client</span>.<span class="fn">Post</span>(<span class="var">baseURL</span><span class="op">+</span><span class="str">"/pay"</span>, <span class="str">"application/json"</span>, <span class="var">bytes</span>.<span class="fn">NewBuffer</span>(<span class="var">body</span>))
+  <span class="kw">if</span> <span class="var">err</span> <span class="op">!=</span> <span class="kw">nil</span> { <span class="kw">return</span> <span class="kw">nil</span>, <span class="var">err</span> }
+  <span class="kw">defer</span> <span class="var">resp</span>.<span class="var">Body</span>.<span class="fn">Close</span>()
+  <span class="kw">var</span> <span class="var">result</span> <span class="kw">map</span>[<span class="kw">string</span>]<span class="kw">interface</span>{}
+  <span class="var">json</span>.<span class="fn">NewDecoder</span>(<span class="var">resp</span>.<span class="var">Body</span>).<span class="fn">Decode</span>(<span class="op">&</span><span class="var">result</span>)
+  <span class="kw">return</span> <span class="var">result</span>, <span class="kw">nil</span>
+}</pre>
+        </div>
+      </div>
+
+    </div><!-- /tabs -->
+  </section>
+
+</main>
+
+<script>
+  // Auto-fill base URL from current origin everywhere on the page
+  const PLACEHOLDER = 'https://your-deployment.up.railway.app';
+  const origin = window.location.origin;
+
+  // Banner
+  const el = document.getElementById('base-url-display');
+  if (el) el.textContent = origin;
+
+  // All code blocks — walk text nodes inside <pre> and replace the placeholder
+  document.querySelectorAll('pre').forEach(pre => {
+    pre.innerHTML = pre.innerHTML.replaceAll(PLACEHOLDER, origin);
+  });
+
+  // Tab switching
+  function switchTab(event, tabId) {
+    const container = event.target.closest('.tabs');
+    container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    container.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+
+  // Copy button
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('aside nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector(`aside nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

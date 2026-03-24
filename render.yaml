@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mock-payment-api
+    env: node
+    buildCommand: npm install
+    startCommand: node src/index.js
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: TIMEOUT_HOLD_MS
+        value: 20000
+      - key: TIMEOUT_RESOLVE_MS
+        value: 15000
