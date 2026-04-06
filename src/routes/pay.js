@@ -12,6 +12,13 @@ const FAILURE_ERRORS = [
   'Transaction limit exceeded',
 ];
 
+// These accounts always return a deterministic failure — useful for testing error handling.
+const BLOCKED_ACCOUNTS = {
+  '9000000001': 'Account frozen',
+  '9000000002': 'Insufficient funds',
+  '9000000003': 'Account closed',
+};
+
 function randomDelay(min, max) {
   return new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
 }
@@ -23,7 +30,12 @@ function randomItem(arr) {
 /**
  * POST /pay
  *
- * Body: { requestId: string, userId: string, amount: number }
+ * Body: {
+ *   requestId: string,          — idempotency key
+ *   accountNumber: string,      — recipient bank account number
+ *   bankCode: string,           — SWIFT/BIC code, routing number, or bank name
+ *   amount: number              — positive disbursement amount
+ * }
  *
  * Possible outcomes (non-deterministic):
  *   SUCCESS  → { status: "SUCCESS", transactionId: string }
@@ -31,14 +43,17 @@ function randomItem(arr) {
  *   TIMEOUT  → connection held 15-30s, then 504. Payment may still succeed later.
  */
 router.post('/', async (req, res) => {
-  const { requestId, userId, amount } = req.body;
+  const { requestId, accountNumber, bankCode, amount } = req.body;
 
   // --- Validation ---
   if (!requestId || typeof requestId !== 'string' || requestId.trim() === '') {
     return res.status(400).json({ error: 'requestId is required and must be a non-empty string.' });
   }
-  if (!userId || typeof userId !== 'string' || userId.trim() === '') {
-    return res.status(400).json({ error: 'userId is required and must be a non-empty string.' });
+  if (!accountNumber || typeof accountNumber !== 'string' || accountNumber.trim() === '') {
+    return res.status(400).json({ error: 'accountNumber is required and must be a non-empty string.' });
+  }
+  if (!bankCode || typeof bankCode !== 'string' || bankCode.trim() === '') {
+    return res.status(400).json({ error: 'bankCode is required and must be a non-empty string (SWIFT/BIC, routing number, or bank name).' });
   }
   if (amount === undefined || amount === null || typeof amount !== 'number' || amount <= 0) {
     return res.status(400).json({ error: 'amount is required and must be a positive number.' });
@@ -68,7 +83,8 @@ router.post('/', async (req, res) => {
   // --- Create or reset store entry as PENDING ---
   store.set(requestId, {
     requestId,
-    userId,
+    accountNumber,
+    bankCode,
     amount,
     status: 'PENDING',
     transactionId: null,
@@ -77,6 +93,14 @@ router.post('/', async (req, res) => {
     resolvedAt: null,
     reprocessCount: existing ? (existing.reprocessCount || 0) + 1 : 0,
   });
+
+  // --- Blocked account check (deterministic failure) ---
+  if (BLOCKED_ACCOUNTS[accountNumber]) {
+    const error = BLOCKED_ACCOUNTS[accountNumber];
+    await randomDelay(200, 600);
+    store.update(requestId, { status: 'FAILED', error, resolvedAt: Date.now() });
+    return res.json({ status: 'FAILED', error });
+  }
 
   // --- Roll outcome ---
   const outcome = rollOutcome();

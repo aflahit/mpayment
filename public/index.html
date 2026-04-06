@@ -623,19 +623,25 @@ Accept: application/json</pre>
               <td><code>requestId</code></td>
               <td><span class="type">string</span></td>
               <td><span class="req">Yes</span></td>
-              <td class="desc">A unique identifier for this payment request. Used to track and look up the payment.</td>
+              <td class="desc">Unique idempotency key for this disbursement request. Used to track and look up the payment.</td>
             </tr>
             <tr>
-              <td><code>userId</code></td>
+              <td><code>accountNumber</code></td>
               <td><span class="type">string</span></td>
               <td><span class="req">Yes</span></td>
-              <td class="desc">The ID of the user initiating the payment.</td>
+              <td class="desc">Recipient bank account number.</td>
+            </tr>
+            <tr>
+              <td><code>bankCode</code></td>
+              <td><span class="type">string</span></td>
+              <td><span class="req">Yes</span></td>
+              <td class="desc">Bank identifier — accepts SWIFT/BIC code, routing number, or bank name.</td>
             </tr>
             <tr>
               <td><code>amount</code></td>
               <td><span class="type">number</span></td>
               <td><span class="req">Yes</span></td>
-              <td class="desc">The payment amount. Must be a positive number.</td>
+              <td class="desc">Disbursement amount. Must be a positive number.</td>
             </tr>
           </tbody>
         </table>
@@ -647,9 +653,10 @@ Accept: application/json</pre>
             <button class="copy-btn" onclick="copyCode(this)">Copy</button>
           </div>
           <pre>{
-  <span class="key">"requestId"</span>: <span class="str">"order_7f3a2c"</span>,
-  <span class="key">"userId"</span>:    <span class="str">"user_abc123"</span>,
-  <span class="key">"amount"</span>:    <span class="num">99.99</span>
+  <span class="key">"requestId"</span>:     <span class="str">"order_7f3a2c"</span>,
+  <span class="key">"accountNumber"</span>: <span class="str">"1234567890"</span>,
+  <span class="key">"bankCode"</span>:      <span class="str">"CHASUS33"</span>,
+  <span class="key">"amount"</span>:        <span class="num">99.99</span>
 }</pre>
         </div>
 
@@ -721,6 +728,59 @@ Accept: application/json</pre>
   <span class="key">"error"</span>: <span class="str">"requestId is required and must be a non-empty string."</span>
 }</pre>
         </div>
+
+        <!-- Test Accounts -->
+        <h3>Test Accounts</h3>
+        <p style="margin-bottom:12px;color:var(--text-muted);">
+          Use these account numbers to exercise different flows.
+          Blocked accounts always return <code>FAILED</code> immediately.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Account Number</th>
+              <th>Bank Code</th>
+              <th>Expected Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>1234567890</code></td>
+              <td><code>CHASUS33</code></td>
+              <td class="desc">Normal account (JPMorgan Chase, US).</td>
+            </tr>
+            <tr>
+              <td><code>2345678901</code></td>
+              <td><code>CITIUS33</code></td>
+              <td class="desc">Normal account (Citibank, US).</td>
+            </tr>
+            <tr>
+              <td><code>3456789012</code></td>
+              <td><code>DEUTDEDB</code></td>
+              <td class="desc">Normal account (Deutsche Bank, DE).</td>
+            </tr>
+            <tr>
+              <td><code>4567890123</code></td>
+              <td><code>HSBCHKHH</code></td>
+              <td class="desc">Normal account (HSBC, HK).</td>
+            </tr>
+            <tr>
+              <td><code style="color:var(--red)">9000000001</code></td>
+              <td><code>BOFAUS3N</code></td>
+              <td class="desc" style="color:var(--red)">Always fails — <em>Account frozen</em>.</td>
+            </tr>
+            <tr>
+              <td><code style="color:var(--red)">9000000002</code></td>
+              <td><code>BOFAUS3N</code></td>
+              <td class="desc" style="color:var(--red)">Always fails — <em>Insufficient funds</em>.</td>
+            </tr>
+            <tr>
+              <td><code style="color:var(--red)">9000000003</code></td>
+              <td><code>BOFAUS3N</code></td>
+              <td class="desc" style="color:var(--red)">Always fails — <em>Account closed</em>.</td>
+            </tr>
+          </tbody>
+        </table>
 
       </div>
     </div>
@@ -915,11 +975,11 @@ Accept: application/json</pre>
           </div>
           <pre><span class="kw">const</span> <span class="var">BASE_URL</span> <span class="op">=</span> <span class="str">'https://your-deployment.up.railway.app'</span>;
 
-<span class="kw">async function</span> <span class="fn">pay</span>(<span class="var">requestId</span>, <span class="var">userId</span>, <span class="var">amount</span>) {
+<span class="kw">async function</span> <span class="fn">pay</span>(<span class="var">requestId</span>, <span class="var">accountNumber</span>, <span class="var">bankCode</span>, <span class="var">amount</span>) {
   <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`<span class="var">${BASE_URL}</span>/pay`</span>, {
     method<span class="op">:</span>  <span class="str">'POST'</span>,
     headers<span class="op">:</span> { <span class="str">'Content-Type'</span><span class="op">:</span> <span class="str">'application/json'</span> },
-    body<span class="op">:</span>    <span class="fn">JSON.stringify</span>({ requestId, userId, amount }),
+    body<span class="op">:</span>    <span class="fn">JSON.stringify</span>({ requestId, accountNumber, bankCode, amount }),
   });
 
   <span class="kw">const</span> <span class="var">data</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>();
@@ -932,12 +992,16 @@ Accept: application/json</pre>
   <span class="kw">return</span> <span class="var">data</span>;
 }
 
-<span class="cm">// Example usage</span>
-<span class="kw">const</span> <span class="var">result</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">pay</span>(<span class="str">'order_001'</span>, <span class="str">'user_42'</span>, <span class="num">49.99</span>);
+<span class="cm">// Normal account — non-deterministic outcome</span>
+<span class="kw">const</span> <span class="var">result</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">pay</span>(<span class="str">'order_001'</span>, <span class="str">'1234567890'</span>, <span class="str">'CHASUS33'</span>, <span class="num">49.99</span>);
 <span class="fn">console.log</span>(<span class="var">result</span>);
 <span class="cm">// { status: 'SUCCESS', transactionId: '...' }</span>
 <span class="cm">// { status: 'FAILED',  error: 'Card declined' }</span>
-<span class="cm">// { error: 'Gateway Timeout' }  ← check /status next</span></pre>
+<span class="cm">// { error: 'Gateway Timeout' }  ← check /status next</span>
+
+<span class="cm">// Blocked account — always fails immediately</span>
+<span class="kw">const</span> <span class="var">blocked</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">pay</span>(<span class="str">'order_002'</span>, <span class="str">'9000000001'</span>, <span class="str">'BOFAUS3N'</span>, <span class="num">49.99</span>);
+<span class="cm">// { status: 'FAILED', error: 'Account frozen' }</span></pre>
         </div>
       </div>
 
@@ -952,13 +1016,14 @@ Accept: application/json</pre>
 
 <span class="var">BASE_URL</span> <span class="op">=</span> <span class="str">"https://your-deployment.up.railway.app"</span>
 
-<span class="kw">def</span> <span class="fn">pay</span>(<span class="var">request_id</span>, <span class="var">user_id</span>, <span class="var">amount</span>):
+<span class="kw">def</span> <span class="fn">pay</span>(<span class="var">request_id</span>, <span class="var">account_number</span>, <span class="var">bank_code</span>, <span class="var">amount</span>):
     <span class="var">resp</span> <span class="op">=</span> <span class="var">requests</span>.<span class="fn">post</span>(
         <span class="str">f"<span class="var">{BASE_URL}</span>/pay"</span>,
         <span class="var">json</span><span class="op">=</span>{
-            <span class="str">"requestId"</span>: <span class="var">request_id</span>,
-            <span class="str">"userId"</span>:    <span class="var">user_id</span>,
-            <span class="str">"amount"</span>:    <span class="var">amount</span>,
+            <span class="str">"requestId"</span>:     <span class="var">request_id</span>,
+            <span class="str">"accountNumber"</span>: <span class="var">account_number</span>,
+            <span class="str">"bankCode"</span>:      <span class="var">bank_code</span>,
+            <span class="str">"amount"</span>:        <span class="var">amount</span>,
         },
         <span class="var">timeout</span><span class="op">=</span><span class="num">10</span>,  <span class="cm"># your own timeout</span>
     )
@@ -968,11 +1033,15 @@ Accept: application/json</pre>
     <span class="var">resp</span> <span class="op">=</span> <span class="var">requests</span>.<span class="fn">get</span>(<span class="str">f"<span class="var">{BASE_URL}</span>/status/<span class="var">{request_id}</span>"</span>)
     <span class="kw">return</span> <span class="var">resp</span>.<span class="fn">json</span>()
 
-<span class="cm"># Example usage</span>
-<span class="var">result</span> <span class="op">=</span> <span class="fn">pay</span>(<span class="str">"order_001"</span>, <span class="str">"user_42"</span>, <span class="num">49.99</span>)
+<span class="cm"># Normal account — non-deterministic outcome</span>
+<span class="var">result</span> <span class="op">=</span> <span class="fn">pay</span>(<span class="str">"order_001"</span>, <span class="str">"1234567890"</span>, <span class="str">"CHASUS33"</span>, <span class="num">49.99</span>)
 <span class="fn">print</span>(<span class="var">result</span>)
 <span class="cm"># {'status': 'SUCCESS', 'transactionId': '...'}
-# {'status': 'FAILED',  'error': 'Card declined'}</span></pre>
+# {'status': 'FAILED',  'error': 'Card declined'}</span>
+
+<span class="cm"># Blocked account — always fails immediately</span>
+<span class="var">blocked</span> <span class="op">=</span> <span class="fn">pay</span>(<span class="str">"order_002"</span>, <span class="str">"9000000001"</span>, <span class="str">"BOFAUS3N"</span>, <span class="num">49.99</span>)
+<span class="cm"># {'status': 'FAILED', 'error': 'Account frozen'}</span></pre>
         </div>
       </div>
 
@@ -986,7 +1055,12 @@ Accept: application/json</pre>
           <pre><span class="cm"># Initiate a payment</span>
 <span class="fn">curl</span> -X POST https://your-deployment.up.railway.app/pay \
   -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"requestId":"order_001","userId":"user_42","amount":49.99}'</span>
+  -d <span class="str">'{"requestId":"order_001","accountNumber":"1234567890","bankCode":"CHASUS33","amount":49.99}'</span>
+
+<span class="cm"># Blocked account — always fails</span>
+<span class="fn">curl</span> -X POST https://your-deployment.up.railway.app/pay \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"requestId":"order_002","accountNumber":"9000000001","bankCode":"BOFAUS3N","amount":49.99}'</span>
 
 <span class="cm"># Check payment status</span>
 <span class="fn">curl</span> https://your-deployment.up.railway.app/status/order_001</pre>
@@ -1013,9 +1087,10 @@ Accept: application/json</pre>
 <span class="kw">const</span> <span class="var">baseURL</span> <span class="op">=</span> <span class="str">"https://your-deployment.up.railway.app"</span>
 
 <span class="kw">type</span> <span class="var">PayRequest</span> <span class="kw">struct</span> {
-  RequestID <span class="kw">string</span>  <span class="str">`json:"requestId"`</span>
-  UserID    <span class="kw">string</span>  <span class="str">`json:"userId"`</span>
-  Amount    <span class="kw">float64</span> <span class="str">`json:"amount"`</span>
+  RequestID     <span class="kw">string</span>  <span class="str">`json:"requestId"`</span>
+  AccountNumber <span class="kw">string</span>  <span class="str">`json:"accountNumber"`</span>
+  BankCode      <span class="kw">string</span>  <span class="str">`json:"bankCode"`</span>
+  Amount        <span class="kw">float64</span> <span class="str">`json:"amount"`</span>
 }
 
 <span class="kw">func</span> <span class="fn">pay</span>(<span class="var">p</span> <span class="var">PayRequest</span>) (<span class="kw">map</span>[<span class="kw">string</span>]<span class="kw">interface</span>{}, <span class="kw">error</span>) {
